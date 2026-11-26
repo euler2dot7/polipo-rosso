@@ -7,6 +7,12 @@ note names (Do Re Mi…) — and the song «Polipo rosso», in C or D major.
 The game is in Italian. It runs in any browser and as an Android app for
 tablets and Android TV (touch, mouse, keyboard or TV remote).
 
+**Play it in the browser:** https://euler2dot7.github.io/polipo-rosso/
+
+| Home | Game | The song |
+|---|---|---|
+| ![Home screen](docs/img/home.png) | ![The note ladder](docs/img/gioco.png) | ![The song](docs/img/canzone.png) |
+
 ## Repository layout
 
 | Folder | What |
