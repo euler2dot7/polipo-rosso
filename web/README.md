@@ -58,4 +58,4 @@ tools/build.mjs      il file unico (un piccolo bundler, senza dipendenze)
 - Font: Baloo 2 (SIL Open Font License 1.1).
 - Codice: GPL-3.0-or-later.
 
-Il testo della canzone, da verificare: `../docs/testo-canzone.md`.
+Il testo della canzone: `../docs/testo-canzone.md`.
