@@ -1,5 +1,10 @@
 # Il polipo rosso 🐙
 
+[![CI](https://github.com/euler2dot7/polipo-rosso/actions/workflows/ci.yml/badge.svg)](https://github.com/euler2dot7/polipo-rosso/actions/workflows/ci.yml)
+[![Pages](https://github.com/euler2dot7/polipo-rosso/actions/workflows/pages.yml/badge.svg)](https://euler2dot7.github.io/polipo-rosso/)
+[![Release](https://img.shields.io/github/v/release/euler2dot7/polipo-rosso)](https://github.com/euler2dot7/polipo-rosso/releases/latest)
+[![License: GPL v3+](https://img.shields.io/badge/license-GPL--3.0--or--later-blue.svg)](LICENSE)
+
 A music game for young children: help the red octopus climb the note ladder.
 Seven levels — first by ear (up or down? where is the octopus?), then with the
 note names (Do Re Mi…) — and the song «Polipo rosso», in C or D major.
