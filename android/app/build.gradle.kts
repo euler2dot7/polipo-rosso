@@ -19,8 +19,20 @@ android {
     // the piano, the voice and the font are in web/assets, shared with the web version and not copied
     sourceSets.getByName("main").assets.srcDirs("../../web/assets")
 
+    // Release signing comes from the environment (GitHub secrets, or a local shell), never from the repository.
+    val keystore = System.getenv("ANDROID_KEYSTORE")
+    if (keystore != null) {
+        signingConfigs.create("release") {
+            storeFile = file(keystore)
+            storePassword = System.getenv("ANDROID_KEYSTORE_PASSWORD")
+            keyAlias = System.getenv("ANDROID_KEY_ALIAS")
+            keyPassword = System.getenv("ANDROID_KEY_PASSWORD")
+        }
+    }
+
     buildTypes {
         release {
+            if (keystore != null) signingConfig = signingConfigs.getByName("release")
             isMinifyEnabled = true
             isShrinkResources = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"))

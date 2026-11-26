@@ -55,3 +55,10 @@ Every push to `main` deploys the web game to GitHub Pages
 - The song «Polipo rosso» sung in class (`web/assets/canzone/polipo.mp3`): played on the song page at normal
   speed and after the levels; the slow speed, and the scale and arpeggio alone, use the piano.
 - Font: Baloo 2 (SIL Open Font License 1.1).
+
+## Releases
+
+Pushing a tag `v*` (for example `git tag v1.1 && git push origin v1.1`) builds the signed APK on GitHub and
+publishes it on the [Releases](../../releases) page. The signing key is kept in the repository secrets
+(`ANDROID_KEYSTORE_BASE64`, `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS`), never in the code.
+Raise `versionCode` and `versionName` in `android/app/build.gradle*` before each new release.
