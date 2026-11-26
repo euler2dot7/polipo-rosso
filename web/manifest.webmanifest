@@ -1,0 +1,12 @@
+{
+  "name": "Il polipo rosso",
+  "short_name": "Polipo",
+  "description": "Impara le note sulla scaletta con il polipo rosso.",
+  "lang": "it",
+  "start_url": "./",
+  "display": "fullscreen",
+  "orientation": "any",
+  "background_color": "#7FD3F2",
+  "theme_color": "#7FD3F2",
+  "icons": [{ "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }]
+}

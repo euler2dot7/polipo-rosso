@@ -1,0 +1,49 @@
+# Il polipo rosso 🐙
+
+A music game for young children: help the red octopus climb the note ladder.
+Seven levels — first by ear (up or down? where is the octopus?), then with the
+note names (Do Re Mi…) — and the song «Polipo rosso», in C or D major.
+
+The game is in Italian. It runs in any browser and as an Android app for
+tablets and Android TV (touch, mouse, keyboard or TV remote).
+
+## Repository layout
+
+| Folder | What |
+|---|---|
+| [`web/`](web/) | Browser version: plain ES modules, no dependencies. Builds to a single offline HTML file and an installable PWA. |
+| [`android/`](android/) | Android / Android TV app: pure Kotlin, no runtime libraries, no permissions, no network. |
+| `web/assets/` | Piano samples, voice clips and font — **shared** by both apps (Android reads them as assets). |
+| [`tools/`](tools/) | `gen_audio.py`: regenerates the voice clips. |
+| [`docs/`](docs/) | Song lyrics and notes. |
+
+Both versions share the same architecture (domain → presentation → data/ui)
+and the same tests.
+
+## Quick start
+
+**Web** (needs only Node ≥ 20):
+```sh
+cd web
+npm test          # unit tests
+npm run serve     # http://127.0.0.1:8017/
+npm run build     # dist/polipo.html — one file, works offline
+```
+
+**Android** (needs JDK 17 and Android SDK 36):
+```sh
+cd android
+./gradlew testDebugUnitTest
+./gradlew assembleDebug    # app/build/outputs/apk/debug/app-debug.apk
+```
+
+Every push to `main` deploys the web game to GitHub Pages
+(enable it under *Settings → Pages → Source: GitHub Actions*).
+
+## Credits and licences
+
+- Code: [GPL-3.0-or-later](LICENSE).
+- Piano: FluidR3_GM by Frank Wen (CC BY 3.0), mp3 version from
+  [gleitz/midi-js-soundfonts](https://github.com/gleitz/midi-js-soundfonts).
+- Voice: synthesized clips, generated with `tools/gen_audio.py`.
+- Font: Baloo 2 (SIL Open Font License 1.1).
