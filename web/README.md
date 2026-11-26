@@ -33,6 +33,7 @@ Gli stessi strati dell'app Android, file per file:
 src/domain/        JS puro, niente browser
   music.js           Ladder, Scale (Do, Re), NoteName
   song.js            la canzone nota per nota, compose()
+  recording.js       la canzone cantata a lezione: quando comincia ogni nota, cut()
   levels.js          i 7 livelli, rules, rulesForAnswers (★2 / ★4)
   questions.js       un generatore di domande per tipo di livello (Strategy)
   effects.js         gli effetti (Command)
@@ -55,6 +56,8 @@ tools/build.mjs      il file unico (un piccolo bundler, senza dipendenze)
 - Pianoforte: FluidR3_GM di Frank Wen (CC BY 3.0), versione mp3 di
   https://github.com/gleitz/midi-js-soundfonts
 - Voce: frasi sintetizzate (`../tools/gen_audio.py`).
+- La canzone cantata (`assets/canzone/polipo.mp3`): a velocità normale si sente lei, e il polipo segue
+  le sue note (tempi trovati con `../tools/allinea_canzone.py`); «Lento» resta col pianoforte.
 - Font: Baloo 2 (SIL Open Font License 1.1).
 - Codice: GPL-3.0-or-later.
 

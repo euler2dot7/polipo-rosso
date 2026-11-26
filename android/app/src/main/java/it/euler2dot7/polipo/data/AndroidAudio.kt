@@ -86,6 +86,45 @@ class AndroidAudio(context: Context) : AudioPort {
         next()
     }
 
+    override fun sing(clip: String, from: Double, to: Double, started: (Boolean) -> Unit) {
+        hush()
+        val mine = voiceTurn
+        try {
+            assets.openFd(clip).use { fd ->
+                val player = MediaPlayer()
+                player.setAudioAttributes(attributes)
+                player.setDataSource(fd.fileDescriptor, fd.startOffset, fd.length)
+                player.prepare()
+                player.setOnSeekCompleteListener {
+                    if (mine != voiceTurn) return@setOnSeekCompleteListener
+                    player.setOnSeekCompleteListener(null)
+                    player.start()
+                    started(true)
+                    fadeAt(player, mine, ((to - from) * 1000).toLong())
+                }
+                voice = player
+                player.seekTo((from * 1000).toInt())
+            }
+        } catch (e: Exception) {
+            main.post { if (mine == voiceTurn) started(false) }
+        }
+    }
+
+    /** At the end of the stretch the recording fades out in a quarter of a second and stops. */
+    private fun fadeAt(player: MediaPlayer, mine: Int, lengthMs: Long) {
+        var volume = 1f
+        val step = object : Runnable {
+            override fun run() {
+                if (mine != voiceTurn) return
+                volume -= 0.2f
+                if (volume <= 0f) { hush(); return }
+                runCatching { player.setVolume(volume, volume) }
+                main.postDelayed(this, 50)
+            }
+        }
+        main.postDelayed(step, maxOf(0L, lengthMs - 250))
+    }
+
     private fun hush() {
         voiceTurn++
         voice?.let { runCatching { it.stop() }; it.release() }

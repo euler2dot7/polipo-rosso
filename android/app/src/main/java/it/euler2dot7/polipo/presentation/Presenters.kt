@@ -32,7 +32,7 @@ class SongPresenter(
     enum class Route(val label: String, val scales: List<Scale>) {
         DO("Do", listOf(Scale.DO)), RE("Re", listOf(Scale.RE)), BOTH("Do e Re", listOf(Scale.DO, Scale.RE))
     }
-    enum class Speed(val label: String, val beatMs: Long) { SLOW("Lento", 820), NORMAL("Normale", 590) }
+    enum class Speed(val label: String, val beatMs: Long, val sung: Boolean) { SLOW("Lento", 820, false), NORMAL("Normale", 590, true) }
 
     var route = Route.BOTH
     var speed = Speed.NORMAL
@@ -54,7 +54,7 @@ class SongPresenter(
         player.play(SongComposer.compose(route.scales), speed.beatMs, {
             view.part(it.label)
             view.follow(it, view)
-        }) { stop() }
+        }, speed.sung) { stop() }
     }
 
     fun stop() {

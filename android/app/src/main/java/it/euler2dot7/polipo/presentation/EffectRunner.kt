@@ -55,7 +55,7 @@ class EffectRunner(
             is Effect.Say -> block { done -> audio.say(e.clips, done) }
             is Effect.Sing -> block { done ->
                 view.showChoicesHidden()
-                songs.play(e.song, beatMs, { view.follow(it, view) }) {
+                songs.play(e.song, beatMs, { view.follow(it, view) }, sung = true) {
                     view.light(-1); view.mood(Mood.CALM); view.moveOctopus(0); view.bubble(null); view.showMusic(false)
                     done()
                 }

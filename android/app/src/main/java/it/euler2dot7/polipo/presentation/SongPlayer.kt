@@ -1,16 +1,41 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package it.euler2dot7.polipo.presentation
 
+import it.euler2dot7.polipo.domain.model.Recording
 import it.euler2dot7.polipo.domain.model.Song
 import it.euler2dot7.polipo.domain.model.SongEvent
 import it.euler2dot7.polipo.domain.port.AudioPort
 import it.euler2dot7.polipo.domain.port.Scheduler
 
-/** Plays a song on the piano. Every moment is timed from the beginning, so the notes do not drift. */
+/**
+ * Plays a song: at normal speed the recording from class (voice and piano) where it has the song, otherwise the
+ * piano note by note. Every moment is timed from the beginning, so the notes do not drift.
+ */
 class SongPlayer(private val audio: AudioPort, private val scheduler: Scheduler) {
     private var generation = 0
 
-    fun play(song: Song, beatMs: Long, onEvent: (SongEvent) -> Unit, onDone: () -> Unit) {
+    /** `sung`: the recording if it can (normal speed only: it cannot go slower). */
+    fun play(song: Song, beatMs: Long, onEvent: (SongEvent) -> Unit, sung: Boolean = false, onDone: () -> Unit) {
+        val stretch = if (sung) Recording.cut(song) else null
+        if (stretch == null) { piano(song, beatMs, onEvent, onDone); return }
+        val mine = ++generation
+        audio.sing(Recording.CLIP, stretch.from, stretch.to) { ok ->
+            if (mine != generation) return@sing
+            if (!ok) { piano(song, beatMs, onEvent, onDone); return@sing }      // no sound file: the piano sings it
+            val began = scheduler.now()
+            var k = 0
+            fun step() {
+                if (mine != generation) return
+                if (k >= song.events.size) { onDone(); return }
+                onEvent(song.events[k++])
+                val next = if (k < song.events.size) stretch.at[k] else stretch.to
+                scheduler.postDelayed(maxOf(0L, began + ((next - stretch.from) * 1000).toLong() - scheduler.now())) { step() }
+            }
+            scheduler.postDelayed(((stretch.at[0] - stretch.from) * 1000).toLong()) { step() }
+        }
+    }
+
+    private fun piano(song: Song, beatMs: Long, onEvent: (SongEvent) -> Unit, onDone: () -> Unit) {
         val mine = ++generation
         val began = scheduler.now() + LEAD_MS
         var k = 0

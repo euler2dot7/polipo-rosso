@@ -40,7 +40,7 @@ async function bundle(entry) {
 
 async function assets() {
   const map = {};
-  for (const dir of ["piano", "voce"]) {
+  for (const dir of ["piano", "voce", "canzone"]) {
     for (const name of (await readdir(join(ROOT, "assets", dir))).filter(n => n.endsWith(".mp3")).sort()) {
       map[`${dir}/${name}`] = "data:audio/mpeg;base64," + (await readFile(join(ROOT, "assets", dir, name))).toString("base64");
     }

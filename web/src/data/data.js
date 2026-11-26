@@ -27,6 +27,7 @@ export class WebAudio {
       this.ctx = new Ctx();
       this.master = this.ctx.createGain(); this.master.gain.value = 0.9; this.master.connect(this.ctx.destination);
       for (let m = 43; m <= 84; m++) this.load("piano/m" + m + ".mp3");      // the piano is ready before it is needed
+      this.load("canzone/polipo.mp3");                                         // and the song sung in class
     }
     if (this.ctx.state === "suspended") this.ctx.resume();
   }
@@ -93,6 +94,28 @@ export class WebAudio {
       });
     };
     next();
+  }
+
+  /**
+   * Plays the recording of the song from `from` to `to` (seconds), with a short fade at the end; `started(ok)` is
+   * called as it begins, or with false when it cannot sound (no sound, file missing).
+   */
+  sing(clip, from, to, started) {
+    this.hush();
+    this.unlock();
+    const mine = this.voiceTurn;
+    if (!this.ctx) { started(false); return; }
+    this.load(clip).then(buffer => {
+      if (mine !== this.voiceTurn) return;
+      if (!buffer) { started(false); return; }
+      const src = this.ctx.createBufferSource(), gain = this.ctx.createGain(), now = this.ctx.currentTime;
+      const length = Math.max(0.1, Math.min(to, buffer.duration) - from);
+      gain.gain.setValueAtTime(1, now + Math.max(0, length - 0.25)); gain.gain.linearRampToValueAtTime(0, now + length);
+      src.buffer = buffer; src.connect(gain); gain.connect(this.master);
+      src.start(now, from, length);
+      this.voice = src;
+      started(true);
+    });
   }
 
   hush() {

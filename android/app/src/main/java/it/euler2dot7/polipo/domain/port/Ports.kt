@@ -31,6 +31,11 @@ interface AudioPort {
     /** Says the clips one after another, then calls `done` (also when a clip is missing). */
     fun say(clips: List<String>, done: () -> Unit)
     fun stopAll()
+    /**
+     * Plays the recording of the song from `from` to `to` (seconds); `started(ok)` is called as it begins, or with
+     * false when it cannot sound.
+     */
+    fun sing(clip: String, from: Double, to: Double, started: (Boolean) -> Unit) = started(false)
 }
 
 /** Time, for the presentation layer to play the effects out; tests use a clock of their own. */

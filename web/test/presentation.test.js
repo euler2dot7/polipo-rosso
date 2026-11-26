@@ -3,7 +3,8 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { Scale } from "../src/domain/music.js";
-import { compose } from "../src/domain/song.js";
+import { compose, SongPart } from "../src/domain/song.js";
+import { cut } from "../src/domain/recording.js";
 import { E } from "../src/domain/effects.js";
 import { seeded } from "../src/domain/questions.js";
 import { GameSession } from "../src/domain/session.js";
@@ -67,4 +68,42 @@ test("a whole sitting through the presenter, with the moves of a child taken onl
   }
   assert.ok(view.calls.includes("stars 6/6"));
   for (const c of ["su_giu", "dove", "cerca", "canzone", "party"]) assert.ok(audio.said.includes(c), c);
+});
+
+/** Audio that can sing the recording (or not, when `ok` is false). */
+class SingingAudio extends FakeAudio {
+  constructor(clock, ok = true) { super(clock); this.ok = ok; this.sung = []; }
+  sing(clip, from, to, started) { this.sung.push({ clip, from, to }); started(this.ok); }
+}
+
+test("at normal speed the song is the recording, and the octopus follows its notes", () => {
+  const clock = new FakeScheduler(), audio = new SingingAudio(clock), view = new RecordingView();
+  const song = compose([Scale.DO]), stretch = cut(song);
+  assert.ok(stretch && stretch.at.length === song.events.length);
+  assert.ok(stretch.at.every((t, k) => k === 0 || t > stretch.at[k - 1]), "the notes go forward in time");
+  let done = false, seen = 0;
+  new SongPlayer(audio, clock).play(song, 590, () => seen++, () => { done = true; }, true);
+  assert.equal(audio.sung.length, 1);
+  assert.equal(audio.played.length, 0, "no piano over the recording");
+  clock.advance((stretch.to - stretch.from) * 1000 + 10);
+  assert.equal(seen, song.events.length);
+  assert.ok(done);
+});
+
+test("the pieces of the song are cut from the recording; the scale and arpeggio alone are played on the piano", () => {
+  assert.ok(cut(compose([Scale.RE], [SongPart.VERSE_1])));
+  assert.ok(cut(compose([Scale.DO], [SongPart.CADENCE])));
+  assert.ok(cut(compose([Scale.DO, Scale.RE])));
+  assert.equal(cut(compose([Scale.DO], [SongPart.SCALE])), null);
+  assert.equal(cut(compose([Scale.DO], [SongPart.ARPEGGIO])), null);
+});
+
+test("without the recording, or slow, the piano sings", () => {
+  const clock = new FakeScheduler(), audio = new SingingAudio(clock, false);
+  new SongPlayer(audio, clock).play(compose([Scale.DO], [SongPart.VERSE_1]), 100, () => {}, () => {}, true);
+  clock.advance(5000);
+  assert.ok(audio.played.length > 0);
+  const slow = new SingingAudio(clock);
+  new SongPlayer(slow, clock).play(compose([Scale.DO], [SongPart.VERSE_1]), 820, () => {}, () => {}, false);
+  assert.equal(slow.sung.length, 0);
 });

@@ -13,8 +13,8 @@ tablets and Android TV (touch, mouse, keyboard or TV remote).
 |---|---|
 | [`web/`](web/) | Browser version: plain ES modules, no dependencies. Builds to a single offline HTML file and an installable PWA. |
 | [`android/`](android/) | Android / Android TV app: pure Kotlin, no runtime libraries, no permissions, no network. |
-| `web/assets/` | Piano samples, voice clips and font — **shared** by both apps (Android reads them as assets). |
-| [`tools/`](tools/) | `gen_audio.py`: regenerates the voice clips. |
+| `web/assets/` | Piano samples, voice clips, the song sung in class and the font — **shared** by both apps (Android reads them as assets). |
+| [`tools/`](tools/) | `gen_audio.py`: regenerates the voice clips. `allinea_canzone.py`: finds when each note begins in the sung song. |
 | [`docs/`](docs/) | Song lyrics and notes. |
 
 Both versions share the same architecture (domain → presentation → data/ui)
@@ -46,4 +46,6 @@ Every push to `main` deploys the web game to GitHub Pages
 - Piano: FluidR3_GM by Frank Wen (CC BY 3.0), mp3 version from
   [gleitz/midi-js-soundfonts](https://github.com/gleitz/midi-js-soundfonts).
 - Voice: synthesized clips, generated with `tools/gen_audio.py`.
+- The song «Polipo rosso» sung in class (`web/assets/canzone/polipo.mp3`): played on the song page at normal
+  speed and after the levels; the slow speed, and the scale and arpeggio alone, use the piano.
 - Font: Baloo 2 (SIL Open Font License 1.1).

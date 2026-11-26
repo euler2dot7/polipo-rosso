@@ -2,7 +2,7 @@
 // Playing the effects out (as in the Android app: presentation/EffectRunner.kt, SongPlayer.kt, Presenters.kt).
 //
 // Ports, given from outside:
-//   audio     { play(midis), say(clips, done), stopAll() }
+//   audio     { play(midis), say(clips, done), stopAll(), sing?(clip, from, to, started) }
 //   scheduler { now(), later(ms, task), cancelAll() }
 //   ladder    { move(rung), inked(on), inkShake(), mood(m), light(rung), flash(rung, right), hint(rung) }
 //   gameView  ladder + { bubble(text), choices(c), mark(i, right), hintChoice(i), stars(got, goal, fresh),
@@ -10,12 +10,37 @@
 //   songView  ladder + { bubble(text), part(label), playing(on) }
 import { Mood } from "../domain/effects.js";
 import { compose } from "../domain/song.js";
+import { RECORDING, cut } from "../domain/recording.js";
 
-/** Plays a song on the piano. Every moment is timed from the beginning, so the notes do not drift. */
+/**
+ * Plays a song: at normal speed the recording from class (voice and piano) where it has the song, otherwise the
+ * piano note by note. Every moment is timed from the beginning, so the notes do not drift.
+ */
 export class SongPlayer {
-  constructor(audio, scheduler) { this.audio = audio; this.scheduler = scheduler; this.generation = 0; }
+  constructor(audio, scheduler, recording = RECORDING) { Object.assign(this, { audio, scheduler, recording }); this.generation = 0; }
 
-  play(song, beatMs, onEvent, onDone) {
+  /** `sung`: the recording if it can (normal speed only: it cannot go slower). */
+  play(song, beatMs, onEvent, onDone, sung = false) {
+    const stretch = sung && this.audio.sing ? cut(song, this.recording) : null;
+    if (!stretch) { this.piano(song, beatMs, onEvent, onDone); return; }
+    const mine = ++this.generation;
+    this.audio.sing(this.recording.clip, stretch.from, stretch.to, ok => {
+      if (mine !== this.generation) return;
+      if (!ok) { this.piano(song, beatMs, onEvent, onDone); return; }    // no sound file: the piano sings it
+      const began = this.scheduler.now();
+      let k = 0;
+      const step = () => {
+        if (mine !== this.generation) return;
+        if (k >= song.events.length) { onDone(); return; }
+        onEvent(song.events[k++]);
+        const next = k < song.events.length ? stretch.at[k] : stretch.to;
+        this.scheduler.later(Math.max(0, began + (next - stretch.from) * 1000 - this.scheduler.now()), step);
+      };
+      this.scheduler.later(Math.max(0, (stretch.at[0] - stretch.from) * 1000), step);
+    });
+  }
+
+  piano(song, beatMs, onEvent, onDone) {
     const mine = ++this.generation, began = this.scheduler.now() + 150;
     let k = 0;
     const step = () => {
@@ -82,7 +107,7 @@ export class EffectRunner {
         this.songs.play(e.song, this.beatMs, ev => follow(v, ev), () => {
           v.light(-1); v.mood(Mood.CALM); v.move(0); v.bubble(null); v.music(false);
           done();
-        });
+        }, true);
       }); break;
       case "move": v.move(e.rung); break;
       case "inked": v.inked(e.on); break;
@@ -122,7 +147,7 @@ export class SongPresenter {
   constructor(view, audio, player, scales) {
     Object.assign(this, { view, audio, player });
     this.routes = [{ label: "Do", scales: [scales.DO] }, { label: "Re", scales: [scales.RE] }, { label: "Do e Re", scales: [scales.DO, scales.RE] }];
-    this.speeds = [{ label: "Lento", beatMs: 820 }, { label: "Normale", beatMs: 590 }];
+    this.speeds = [{ label: "Lento", beatMs: 820, sung: false }, { label: "Normale", beatMs: 590, sung: true }];
     this.route = this.routes[2]; this.speed = this.speeds[1]; this.playing = false;
   }
 
@@ -139,7 +164,8 @@ export class SongPresenter {
   play() {
     this.playing = true;
     this.view.playing(true); this.view.mood(Mood.DANCE);
-    this.player.play(compose(this.route.scales), this.speed.beatMs, ev => { this.view.part(ev.label); follow(this.view, ev); }, () => this.stop());
+    this.player.play(compose(this.route.scales), this.speed.beatMs, ev => { this.view.part(ev.label); follow(this.view, ev); }, () => this.stop(),
+      this.speed.sung);
   }
 
   stop() {

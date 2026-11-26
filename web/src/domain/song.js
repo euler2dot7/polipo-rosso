@@ -30,7 +30,8 @@ export const WHOLE = [SongPart.VERSE_1, SongPart.VERSE_2, SongPart.INTERVALS, So
 const DOMINANT = [-5, -1, 2, 5];                            // the chord that leads into the next scale
 
 /**
- * The song as moments: { atBeats, scale, label, midis, namedRung (-1 where nothing is named), perch (-1 below the ladder) }.
+ * The song as moments: { atBeats, scale, label, midis, namedRung (-1 where nothing is named), perch (-1 below the ladder),
+ *   ref (which note of the song it is, to find it in the recording) }.
  * @returns {{events: object[], lengthBeats: number}}
  */
 export function compose(scales, parts = WHOLE) {
@@ -39,13 +40,14 @@ export function compose(scales, parts = WHOLE) {
   scales.forEach((scale, pass) => {
     const tonic = scale.tonicMidi;
     if (pass > 0) {
-      events.push({ atBeats: at, scale, label: "", midis: DOMINANT.map(s => tonic + s), namedRung: -1, perch: -1 });
+      events.push({ atBeats: at, scale, label: "", midis: DOMINANT.map(s => tonic + s), namedRung: -1, perch: -1,
+                    ref: scale.id + ":DOMINANT" });
       at += 2;
     }
-    parts.forEach(p => p.notes.forEach(n => {
+    parts.forEach(p => p.notes.forEach((n, i) => {
       const rung = Ladder.rungOf(n.semis), midi = tonic + n.semis;
       events.push({ atBeats: at, scale, label: p.label, midis: p.bass ? [midi - 12, midi] : [midi],
-                    namedRung: p.named ? rung : -1, perch: n.semis >= 0 ? rung : -1 });
+                    namedRung: p.named ? rung : -1, perch: n.semis >= 0 ? rung : -1, ref: `${scale.id}:${p.id}:${i}` });
       at += n.beats;
     }));
   });

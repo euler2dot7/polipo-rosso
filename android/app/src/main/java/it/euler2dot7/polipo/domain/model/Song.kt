@@ -45,6 +45,8 @@ data class SongEvent(
     val midis: List<Int>,
     val namedRung: Int,
     val perch: Int,
+    /** Which note of the song it is, to find it in the recording. */
+    val ref: String = "",
 )
 
 data class Song(val events: List<SongEvent>, val lengthBeats: Double)
@@ -58,11 +60,11 @@ object SongComposer {
         scales.forEachIndexed { pass, scale ->
             val tonic = scale.tonicMidi
             if (pass > 0) {
-                out += SongEvent(at, scale, "", DOMINANT.map { tonic + it }, -1, -1)
+                out += SongEvent(at, scale, "", DOMINANT.map { tonic + it }, -1, -1, "${scale.name}:DOMINANT")
                 at += 2
             }
             parts.forEach { part ->
-                part.notes.forEach { n ->
+                part.notes.forEachIndexed { i, n ->
                     val rung = Ladder.rungOf(n.semis)
                     val midi = tonic + n.semis
                     out += SongEvent(
@@ -70,6 +72,7 @@ object SongComposer {
                         if (part.bass) listOf(midi - 12, midi) else listOf(midi),
                         if (part.named) rung else -1,
                         if (n.semis >= 0) rung else -1,
+                        "${scale.name}:${part.name}:$i",
                     )
                     at += n.beats
                 }
