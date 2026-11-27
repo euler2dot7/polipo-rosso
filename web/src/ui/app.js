@@ -27,8 +27,8 @@ class App {
     this.confettiLayer = new Confetti(document.getElementById("confetti"), this.animator);
     // the first touch or key unlocks the sound (browsers allow sound only after the user does something)
     const unlock = () => this.audio.unlock();
-    window.addEventListener("pointerdown", unlock, { capture: true });
-    window.addEventListener("keydown", unlock, { capture: true });
+    // phones count only the end of a touch as a "user gesture", so listen to every kind of tap
+    for (const type of ["pointerdown", "pointerup", "touchend", "click", "keydown"]) window.addEventListener(type, unlock, { capture: true });
     window.addEventListener("keydown", e => this.key(e));
   }
 

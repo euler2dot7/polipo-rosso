@@ -24,12 +24,19 @@ export class WebAudio {
     if (!this.ctx) {
       const Ctx = window.AudioContext || window.webkitAudioContext;
       if (!Ctx) return;
+      // iPhone: sound as media, so the silent switch does not mute the game (Safari 16.4+)
+      try { if (navigator.audioSession) navigator.audioSession.type = "playback"; } catch (e) {}
       this.ctx = new Ctx();
       this.master = this.ctx.createGain(); this.master.gain.value = 0.9; this.master.connect(this.ctx.destination);
       for (let m = 43; m <= 84; m++) this.load("piano/m" + m + ".mp3");      // the piano is ready before it is needed
       this.load("canzone/polipo.mp3");                                         // and the song sung in class
     }
-    if (this.ctx.state === "suspended") this.ctx.resume();
+    if (this.ctx.state !== "running") {
+      this.ctx.resume().catch(() => {});
+      // older iPhones start the sound only when something is played inside the tap itself: a silent instant
+      const src = this.ctx.createBufferSource();
+      src.buffer = this.ctx.createBuffer(1, 1, 22050); src.connect(this.ctx.destination); src.start(0);
+    }
   }
 
   load(path) {
