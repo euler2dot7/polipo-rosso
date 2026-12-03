@@ -68,6 +68,7 @@ async function main() {
   await writeFile(join(DIST, "index.html"), out);                 // GitHub Pages opens index.html
   await copyFile(join(ROOT, "manifest.webmanifest"), join(DIST, "manifest.webmanifest"));
   await copyFile(join(ROOT, "icon.svg"), join(DIST, "icon.svg"));
+  await copyFile(join(ROOT, "privacy.html"), join(DIST, "privacy.html"));   // the privacy policy linked from the store listing
   const version = Date.now().toString(36);
   await writeFile(join(DIST, "sw.js"), `// SPDX-License-Identifier: GPL-3.0-or-later
 // Keeps the page (which carries everything inside) for playing offline once installed.
