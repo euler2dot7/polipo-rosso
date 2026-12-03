@@ -19,14 +19,17 @@ android {
     // the piano, the voice and the font are in web/assets, shared with the web version and not copied
     sourceSets.getByName("main").assets.srcDirs("../../web/assets")
 
-    // Release signing comes from the environment (GitHub secrets, or a local shell), never from the repository.
-    val keystore = System.getenv("ANDROID_KEYSTORE")
+    // Release signing never comes from the repository: either from the environment (GitHub secrets, or a local
+    // shell) or, for the Google Play upload key, from ~/.gradle/gradle.properties (RELEASE_STORE_FILE, ...).
+    fun secret(env: String, property: String): String? =
+        System.getenv(env) ?: providers.gradleProperty(property).orNull
+    val keystore = secret("ANDROID_KEYSTORE", "RELEASE_STORE_FILE")
     if (keystore != null) {
         signingConfigs.create("release") {
             storeFile = file(keystore)
-            storePassword = System.getenv("ANDROID_KEYSTORE_PASSWORD")
-            keyAlias = System.getenv("ANDROID_KEY_ALIAS")
-            keyPassword = System.getenv("ANDROID_KEY_PASSWORD")
+            storePassword = secret("ANDROID_KEYSTORE_PASSWORD", "RELEASE_STORE_PASSWORD")
+            keyAlias = secret("ANDROID_KEY_ALIAS", "RELEASE_KEY_ALIAS")
+            keyPassword = secret("ANDROID_KEY_PASSWORD", "RELEASE_KEY_PASSWORD")
         }
     }
 
